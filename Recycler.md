@@ -1,171 +1,118 @@
-# Recycler
+# Recycler ♻️
 
-The Recycler is a central machine in Scrap Tech Workshop that transforms items into useful
-materials.
+The Recycler breaks items and blocks into small scrap pieces you can re-use.
+It is simple to start, but powerful once you feed it many different things.
 
-## Overview
+## Crafting
 
-The Recycler processes various items and converts them into smaller components - perfect for
-recovering reusable materials from old tools, excess blocks, or scrap items.
-
-## Crafting Recipe
+Shaped recipe (3x3 crafting table):
 
 ```
-[Iron Scrap] [Hopper] [Iron Scrap]
-[Fasteners] [Piston] [Tech Scrap]
-[Copper Scrap] [Redstone] [Glass Scrap]
+I H I
+F P t
+C R G
 ```
 
-- 2x Iron Scrap
-- 1x Hopper
-- 1x Fasteners
-- 1x Piston
-- 1x Tech Scrap
-- 1x Redstone
-- 1x Copper Scrap
-- 1x Glass Scrap
+Key:
 
-## How to Use
+- I = Iron scrap tag (`scrap_tech_workshop:scrap/metal/iron`)
+- H = Hopper
+- F = Fasteners tag (`scrap_tech_workshop:scrap/fasteners`)
+- P = Piston
+- t = Tech scrap tag (`scrap_tech_workshop:scrap/tech`)
+- C = Copper scrap tag (`scrap_tech_workshop:scrap/metal/copper`)
+- R = Redstone Block
+- G = Glass Pane
 
-1. **Input**: Place items in the input slot (left side)
-2. **Processing**: The machine shows progress via an arrow
-3. **Output**: Processed materials appear in the 3x3 output grid (right side)
+Result: 1x Recycler
 
-### Status Indicators
+## GUI Basics
 
-- **Ready**: Waiting for input
-- **Processing**: Shows progress percentage
-- **Done**: Processing completed
-- **No Recipe**: Item is automatically ejected
+Slots:
 
-## Common Recycling Operations
+- 1 Input slot (left)
+- 3x3 Output grid (right, 9 slots)
+- 2 Upgrade slots (bottom) – reserved for future use
 
-| Input             | Output            | Notes                                   |
-|-------------------|-------------------|-----------------------------------------|
-| Wool (any color)  | 1-4 Fiber Scrap   | + Wood Scrap byproduct (chance)         |
-| Iron Ores         | 2-6 Iron Scrap    | + Fastener Scrap byproduct (chance)     |
-| Copper Ores       | 2-6 Copper Scrap  | + Metal Scrap byproduct (chance)        |
-| Cobblestone       | 1-3 Metal Scrap   | + Mineral Scrap byproduct (15% chance)  |
-| Repeater          | 1-3 Circuit Scrap | + Tech Scrap (35%) + Glass Scrap (10%)  |
-| Amethyst Clusters | 1-3 Crystal Scrap | + Luminous Scrap byproduct (10% chance) |
+Status bar shows progress. When finished the item output appears on the right.
+If an item has no recipe it is spat out again (no loss).
 
-*Note: Exact outputs depend on installed datapacks and recipe configurations*
+## Status Icons / States
 
-## Recipe System
+- IDLE: Waiting for an item
+- WORKING: Processing the input
+- DONE: Finished, waiting to be taken
+- NO_RECIPE: Item ejected (short cooldown)
+- ERROR: Output full (take items out)
 
-### Priorities
+## How It Chooses a Recipe
 
-The Recycler uses an intelligent recipe selection system:
+Recipes are grouped by folder names inside `data/.../recipes/recycler/`:
 
-- **Specific recipes** take precedence over general ones
-- **Higher priority** (larger number) is preferred
-- **Deterministic selection** when priorities are equal
+- `specific/` (highest priority) – for exact items (e.g. `oak_planks`)
+- `common/` – general groups (e.g. tags like logs, ores)
+- `fallback/` – last chance recipes
 
-### Safety Features
+The code checks: specific > common > fallback. First matching group that has at least one recipe
+wins. Inside a group it just picks the best match (by internal order / id).
 
-- **No lost items**: Unprocessable items are automatically ejected
-- **Visual feedback**: Sound and particles when items are ejected
-- **Loop protection**: Brief cooldown prevents endless re-insertion
-
-## For Modpack Authors
-
-### Recipe Format
+## Fields You Can Use In a Recipe JSON
 
 ```json
 {
   "type": "scrap_tech_workshop:recycler",
-  "match": {
-    "tag": "minecraft:planks"
-  },
-  "primary_output": {
-    "item": "minecraft:stick",
-    "min": 1,
-    "max": 2
-  },
-  "priority": 10,
-  "fallback": false
+  "match": {"tag": "minecraft:wool"},
+  "primary_output": {"item": "scrap_tech_workshop:fiber_scrap", "min": 1, "max": 4},
+  "byproducts": [
+    {"item": "scrap_tech_workshop:wood_scrap", "chance": 0.10}
+  ],
+  "process_time": 160,
+  "weight": 0
 }
 ```
 
-### Important Fields
+Supported keys (from the serializer):
 
-- **`priority`** (default: 0): Higher numbers = higher priority
-- **`fallback`** (default: false): Marks fallback recipes
-- **`match`**: Can use `item` or `tag`
-- **`min`/`max`**: Random output quantity
+- `match` → `{ "item": "namespace:item" }` or `{ "tag": "namespace:tag" }`
+- `primary_output` → `item`, plus either `count` OR (`min` + `max`), optional `durability_scaling`
+- `byproducts` (array) → each has `item`, optional `chance` (0.0–1.0), optional `count` or (`min` +
+  `max`)
+- `process_time` → in ticks / 20 (JSON uses seconds * 20; code multiplies seconds). In existing
+  files it is already in ticks (e.g. 160, 200)
+- `weight` → number used for internal tiebreaker (currently simple)
 
-### Strategy Examples
+NOT present (and therefore not used): `priority`, `fallback` flags. Folder names do that job.
 
-#### Specific vs. General
+## Real Examples (from the mod data)
 
-```json
-// Specific for oak planks (high priority)
-{
-  "match": {"item": "minecraft:oak_planks"},
-  "priority": 10,
-  "primary_output": {"item": "minecraft:stick", "count": 4}
-}
+| Input Group / Item      | Primary Output | Range | Byproduct (chance)                  |
+|-------------------------|----------------|-------|-------------------------------------|
+| Any Wool (tag)          | Fiber Scrap    | 1–4   | Wood Scrap (10%)                    |
+| Iron Ores (tag)         | Iron Scrap     | 2–6   | Fastener Scrap (10%)                |
+| Copper Ores (tag)       | Copper Scrap   | 2–6   | Coil Scrap (20%)                    |
+| Amethyst Clusters (tag) | Crystal Scrap  | 1     | Luminous Scrap (10%)                |
+| Repeater (item)         | Circuit Scrap  | 1–3   | Tech Scrap (35%), Glass Scrap (10%) |
+| Cobblestone (fallback)  | Metal Scrap    | 1–3   | Mineral Scrap (15%)                 |
 
-// General for all planks (lower priority)
-{
-  "match": {"tag": "minecraft:planks"},
-  "priority": 5,
-  "primary_output": {"item": "minecraft:stick", "min": 1, "max": 2}
-}
-```
+(Exact numbers come from the bundled JSON recipe files.)
 
-#### Fallback Safety
+## Durability Scaling
 
-```json
-// Main recipe for iron ingots
-{
-  "match": {"item": "minecraft:iron_ingot"},
-  "priority": 10,
-  "primary_output": {"item": "minecraft:iron_nugget", "count": 9}
-}
+If a recipe sets `durability_scaling: true` in `primary_output` the amount is reduced if the tool
+was heavily damaged (based on remaining durability). Existing bundled recipes currently do not use
+it, but the feature is there.
 
-// Fallback for unknown metals
-{
-  "match": {"tag": "forge:ingots"},
-  "fallback": true,
-  "primary_output": {"item": "minecraft:iron_nugget", "min": 3, "max": 6}
-}
-```
+## Safety and Feedback
 
-### Organization
+- No item loss: unknown input is ejected
+- Short cooldown before it will accept the same rejected item again
+- Particles + sound when ejecting
+- ERROR state if output is full (take items out)
 
-```
-datapacks/my_pack/data/namespace/recipes/recycler/
-├── primary/          # Main recipes (fallback=false)
-│   ├── metals.json
-│   └── woods.json
-└── fallback/         # Safety recipes (fallback=true)
-    └── generics.json
-```
+## Tips
 
-## For Developers
+- Feed bulk ores early for a steady scrap base
+- Keep output clean so it does not block progress
+- Add your own datapack with `specific/` recipes to override generic ones
 
-### Technical Details
-
-- **Backward compatible**: Existing recipes work unchanged
-- **Performance**: O(n log n) selection, cached during processing
-- **Thread-safe**: Uses standard Minecraft patterns
-- **Network**: No additional bandwidth required
-
-### API Integration
-
-The new `RecyclerRecipeSelector` class can be used for custom implementations:
-
-```java
-Optional<RecyclerRecipe> recipe = RecyclerRecipeSelector
-  .selectBestRecipe(level, inputStack);
-```
-
-### Status System
-
-New `RecyclerStatus.NO_RECIPE` for safe item handling with automatic ejection and user feedback.
-
----
-
-*The Recycler system is designed to be simple for players, flexible for modpack authors, and
-extensible for developers.*
+Happy scrapping 🔧
