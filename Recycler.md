@@ -1,9 +1,9 @@
-# Recycler ♻️
+# Recycler ♻️🔧
 
-The Recycler breaks items and blocks into small scrap pieces you can re-use.
+The Recycler breaks items and blocks into small scrap pieces you can re-use. 📦
 It is simple to start, but powerful once you feed it many different things.
 
-## Crafting
+## Crafting 🧪
 
 Shaped recipe (3x3 crafting table):
 
@@ -26,7 +26,7 @@ Key:
 
 Result: 1x Recycler
 
-## GUI Basics
+## GUI Basics 🖥️
 
 Slots:
 
@@ -34,18 +34,18 @@ Slots:
 - 3x3 Output grid (right, 9 slots)
 - 2 Upgrade slots (bottom) – reserved for future use
 
-Status bar shows progress. When finished the item output appears on the right.
+Status bar shows progress. When finished the item output 📦 appears on the right.
 If an item has no recipe it is spat out again (no loss).
 
-## Status Icons / States
+## Status Icons / States 🟢
 
-- IDLE: Waiting for an item
-- WORKING: Processing the input
-- DONE: Finished, waiting to be taken
-- NO_RECIPE: Item ejected (short cooldown)
-- ERROR: Output full (take items out)
+- ⏳ IDLE: Waiting for an item
+- ⚙️ WORKING: Processing the input
+- ✅ DONE: Finished, waiting to be taken
+- 🚫 NO_RECIPE: Item ejected (short cooldown)
+- ⚠️ ERROR: Output full (take items out)
 
-## How It Chooses a Recipe
+## How It Chooses a Recipe 📑
 
 Recipes are grouped by folder names inside `data/.../recipes/recycler/`:
 
@@ -56,7 +56,7 @@ Recipes are grouped by folder names inside `data/.../recipes/recycler/`:
 The code checks: specific > common > fallback. First matching group that has at least one recipe
 wins. Inside a group it just picks the best match (by internal order / id).
 
-## Fields You Can Use In a Recipe JSON
+## Fields You Can Use In a Recipe JSON 📝
 
 ```json
 {
@@ -83,7 +83,7 @@ Supported keys (from the serializer):
 
 NOT present (and therefore not used): `priority`, `fallback` flags. Folder names do that job.
 
-## Real Examples (from the mod data)
+## Real Examples (from the mod data) 🧾
 
 | Input Group / Item      | Primary Output | Range | Byproduct (chance)                  |
 |-------------------------|----------------|-------|-------------------------------------|
@@ -96,23 +96,23 @@ NOT present (and therefore not used): `priority`, `fallback` flags. Folder names
 
 (Exact numbers come from the bundled JSON recipe files.)
 
-## Durability Scaling
+## Durability Scaling 🛡️
 
 If a recipe sets `durability_scaling: true` in `primary_output` the amount is reduced if the tool
 was heavily damaged (based on remaining durability). Existing bundled recipes currently do not use
 it, but the feature is there.
 
-## Safety and Feedback
+## Safety and Feedback 🦺
 
-- No item loss: unknown input is ejected
-- Short cooldown before it will accept the same rejected item again
-- Particles + sound when ejecting
-- ERROR state if output is full (take items out)
+- 🛡️ No item loss: unknown input is ejected
+- ⏲️ Short cooldown before it will accept the same rejected item again
+- 💥 Particles + sound when ejecting
+- ⚠️ ERROR state if output is full (take items out)
 
-## Tips
+## Tips 💡
 
-- Feed bulk ores early for a steady scrap base
-- Keep output clean so it does not block progress
-- Add your own datapack with `specific/` recipes to override generic ones
+- 🪨 Feed bulk ores early for a steady scrap base
+- 🧹 Keep output clean so it does not block progress
+- 🗂️ Add your own datapack with `specific/` recipes to override generic ones
 
 Happy scrapping 🔧
