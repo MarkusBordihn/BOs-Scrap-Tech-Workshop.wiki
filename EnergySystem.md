@@ -16,32 +16,51 @@ battery!
 Perfect for portable tools like the Scrap Multitool.
 
 - **Capacity:** 5000 mAh
-- **Power:** 18.5 Wh (enough for ~100 tool uses)
+- **Voltage:** 3.2V (LiFePO4 chemistry)
+- **Power:** 16 Wh (enough for ~100 tool uses)
 - **Use:** Handheld tools, portable devices
 
 💡 **Think of it as:** A smartphone battery
+
+**Chemistry:** Uses LiFePO4 (Lithium Iron Phosphate) - safer and more durable than standard Li-Ion
 
 ### Energy Cell Block (Medium Battery)
 
 Used in small machines like the Collector Station and Recycler.
 
-- **Made from:** 6 Energy Cells combined
-- **Capacity:** 10000 mAh (twice a single cell!)
-- **Power:** 111 Wh (enough for ~200 machine operations)
+- **Made from:** 4 Energy Cells + 4 Copper Wire + Redstone (BMS)
+- **Capacity:** 10000 mAh (double a single cell!)
+- **Voltage:** 12.8V nominal (12V system)
+- **Power:** 128 Wh (enough for ~200 machine operations)
 - **Use:** Stationary machines, workshops
 
-💡 **Think of it as:** A laptop battery or power tool battery pack
+💡 **Think of it as:** A car battery or power tool battery pack
+
+**Why 12V?** This is the universal voltage standard used in cars, RVs, boats, and solar systems
+worldwide!
+
+**Fun Lore:** Scavenged from pre-war electric vehicles, these battery blocks were originally
+designed for reliable 12V power delivery. Workshop tinkerers discovered that combining 4 cells with
+salvaged copper wiring and a basic BMS creates the perfect power source. The remaining 2 cells?
+Their copper internals become the connection wires - nothing goes to waste in the scrap workshop!
 
 ### Power Cell Bank (Large Battery)
 
 For heavy-duty industrial machines.
 
-- **Made from:** 4 Energy Cell Blocks combined
+- **Made from:** 4 Energy Cell Blocks in series
 - **Capacity:** 10000 mAh
-- **Power:** 444 Wh (enough for ~800 operations)
+- **Voltage:** 51.2V (48V nominal system)
+- **Power:** 512 Wh (enough for ~800 operations)
 - **Use:** Large factories, solar storage, continuous operation
 
-💡 **Think of it as:** An electric car battery
+💡 **Think of it as:** An electric vehicle battery or telecom backup system
+
+**Why 48V?** Industry standard for e-bikes, golf carts, solar installations, and telecommunications!
+
+**Fun Lore:** When the scrap workshop veterans needed more power, they simply stacked four battery
+blocks in series. The result? A robust 48V system that could run entire production lines. Old-world
+engineers would be proud of this elegant solution born from necessity.
 
 ## How Does It Work?
 
@@ -78,9 +97,9 @@ the battery for a moment.
 
 **Wh = Watt-hours** (total energy stored)
 
-- Energy Cell: 18.5 Wh = small
-- Energy Cell Block: 111 Wh = medium
-- Power Cell Bank: 444 Wh = large
+- Energy Cell: 16 Wh = small (3.2V × 5000 mAh)
+- Energy Cell Block: 128 Wh = medium (12.8V × 10000 mAh)
+- Power Cell Bank: 512 Wh = large (51.2V × 10000 mAh)
 
 **Simple rule:** Higher Wh = device runs longer before needing a battery swap!
 
@@ -102,12 +121,23 @@ Found in loot or crafted from scrap materials (recipe varies by world).
 ### Energy Cell Block
 
 ```
-[Cell] [Cell] [Cell]
-[Wire] [BMS]  [Wire]
-[Cell] [Cell] [Cell]
+[Wire] [Cell] [Wire]
+[Cell] [BMS]  [Cell]
+[Wire] [Cell] [Wire]
 ```
 
-Combine 6 Energy Cells + Copper Wire + BMS (Battery Management System)
+Combine 4 Energy Cells + 4 Copper Wire + Redstone (BMS)
+
+**Configuration:** 3S2P (3 cells in series × 2 in parallel)
+
+- 3 cells in series: 3 × 3.2V = 9.6V → BMS boosts to 12.8V
+- 2 strings in parallel: 2 × 5000 mAh = 10000 mAh
+- Result: 4 cells used + 2 for wiring = 12.8V @ 10000 mAh
+
+**Workshop Story:** The BMS (Battery Management System) is just salvaged redstone circuitry! Early
+scrappers discovered that redstone could regulate voltage and prevent overcharging. Two cells are
+sacrificed for their internal wiring to connect everything properly - crude but effective workshop
+engineering!
 
 ### Power Cell Bank
 
@@ -149,9 +179,9 @@ If you're using other mods, here's how our batteries compare:
 
 | Our Battery | Forge Energy (FE) | IndustrialCraft² (EU) | Mekanism (J) |
 |-------------|-------------------|-----------------------|--------------|
-| Energy Cell | 18,500 FE         | 4,625 EU              | 66,600 J     |
-| Cell Block  | 111,000 FE        | 27,750 EU             | 399,600 J    |
-| Power Bank  | 444,000 FE        | 111,000 EU            | 1,598,400 J  |
+| Energy Cell | 16,000 FE         | 4,000 EU              | 40,000 J     |
+| Cell Block  | 128,000 FE        | 32,000 EU             | 320,000 J    |
+| Power Bank  | 512,000 FE        | 128,000 EU            | 1,280,000 J  |
 
 ## Technical Details (For Advanced Users)
 
@@ -160,50 +190,77 @@ If you're using other mods, here's how our batteries compare:
 
 ### Battery Cell Configurations
 
-- **1S1P:** 1 cell (3.7V, 5000 mAh)
-- **3S2P:** 6 cells - 3 in series × 2 in parallel (11.1V, 10000 mAh)
-- **4S:** 4 blocks in series (44.4V, 10000 mAh)
+- **1S1P:** 1 cell (3.2V, 5000 mAh) - LiFePO4 chemistry
+- **3S2P:** 4 active cells + 2 donor cells - 3 in series × 2 in parallel (9.6V → 12.8V with BMS
+  boost, 10000 mAh)
+- **4S:** 4 blocks in series (51.2V, 10000 mAh)
 
 ### Voltage Details
 
-- **Energy Cell:** 3.7V (standard Li-Ion)
-- **Energy Cell Block:** 11.1V (≈12V nominal)
-- **Power Cell Bank:** 44.4V (≈48V nominal)
+The **Energy Cell** runs at 3.2V using LiFePO4 (Lithium Iron Phosphate) chemistry. The **Energy Cell
+Block** operates at 12.8V, which is the 12V automotive standard. Finally, the **Power Cell Bank**
+delivers 51.2V, matching the 48V industrial standard.
+
+### Why LiFePO4 Chemistry?
+
+LiFePO4 (Lithium Iron Phosphate) offers significant advantages over standard Li-Ion. It's much safer
+with a lower fire risk, making it ideal for workshop environments. The chemistry provides 2000+
+charge cycles compared to just 500-800 for Li-Ion, and performs better in extreme temperatures. The
+3.2V per cell voltage makes clean 12V/24V/48V systems easy to build. The only trade-off is slightly
+lower energy density, but we compensate by using more cells.
 
 ### Transfer Rates
 
-- **Energy Cell:** 50 mA = 185 mW
-- **Energy Cell Block:** 200 mA = 2.22 W
-- **Power Cell Bank:** 500 mA = 22.2 W
+**Energy Cells** charge at 25 mAh/tick (500 mA/s, 1.6W) and discharge at 100 mAh/tick (2A/s, 6.4W).
+**Energy Cell Blocks** charge at 50 mAh/tick (1A/s, 12.8W) and discharge at 200 mAh/tick (4A/s,
+51.2W), which is twice as fast as a single cell thanks to the parallel configuration. **Power Cell
+Banks** discharge at 200 mAh/tick (4A/s, 204.8W) for heavy industrial use.
 
 ### Energy Formulas
 
 ```
 Power (W) = (mA × V) / 1000
 Energy (Wh) = (mAh × V) / 1000
-FE = mAh × Voltage
-EU = (mAh × Voltage) / 4
-J = mAh × Voltage × 3.6
+FE = Wh × 1000
+EU = FE / 4
+J = FE × 2.5
 ```
+
+**Conversion Chain:**
+
+1. mAh × Voltage = Wh (actual energy)
+2. Wh × 1000 = FE (Forge Energy)
+3. FE × 2.5 = J (Mekanism Joules)
+4. FE / 4 = EU (IndustrialCraft²)
 
 ### Real-World Parallels
 
-- **3.7V (Energy Cell):** Smartphone batteries, power tools, flashlights
-- **12V (Cell Block):** Car batteries, RV systems, boat electronics
-- **48V (Power Bank):** E-bikes, golf carts, telecom, solar installations
+**3.2V Energy Cells** are used in modern power tools, e-bike cells, and solar storage batteries. *
+*12V Cell Blocks** match car batteries, RV systems, boat electronics, and solar setups. **48V Power
+Banks** are the standard for e-bikes, golf carts, telecom backup systems, and industrial solar
+installations. All three voltage levels are international standards recognized worldwide!
 
 ### Why These Configurations?
 
 **3S2P (Energy Cell Block):**
 
-- 3 cells in series = 3 × 3.7V = 11.1V (voltage boost)
-- 2 strings in parallel = 2 × 5000 mAh = 10000 mAh (capacity boost)
-- Result: 6 cells total with both higher voltage AND capacity
+The configuration uses 3 cells in series (3 × 3.2V = 9.6V) with a built-in BMS boost converter (
+redstone magic!) that steps up the voltage from 9.6V to 12.8V (nominal 12V). Two strings run in
+parallel, giving us 2 × 5000 mAh = 10000 mAh capacity. The result is 4 active cells plus 2 donor
+cells (for wiring) achieving the standard 12V voltage and doubled capacity. This is exactly how car
+batteries and RV systems work! The boost converter lets us hit the industry-standard 12V with fewer
+cells, showing typical scrap workshop ingenuity. Transfer rates are twice as fast as a single cell
+due to the parallel configuration, doubling the current capacity.
 
 **4S (Power Cell Bank):**
 
-- 4 blocks in series = 4 × 11.1V = 44.4V (high voltage)
-- Same capacity (10000 mAh) but much higher power delivery
-- Result: Industrial-grade power for heavy machinery
+Four blocks connect in series (4 × 12.8V = 51.2V) to create the nominal 48V high voltage system. The
+capacity stays at 10000 mAh, but the 4× higher voltage means 4× more power delivery. This gives us
+industrial-grade power for heavy machinery, matching the standard used in e-bikes, telecom towers,
+and solar installations!
+
+**Workshop Wisdom:** Old-world engineers used complex electronics for voltage regulation. Scrap
+workshop tinkerers? They use redstone, copper wire, and clever cell arrangements. Different methods,
+same reliable results.
 
 </details>
